@@ -169,9 +169,9 @@ function useGameTime(engine: DartsEngine | null, active: boolean) {
   return now;
 }
 
-/** The state as of `now`, with idle income paid; shown only, never sent. */
+/** The state as of the latest clock tick or action, with idle income paid; shown only, never sent. */
 function project(state: DartsSimState, now: number | null) {
-  return now !== null && now > state.t ? settleIdle(state, now) : state;
+  return settleIdle(state, Math.max(now ?? state.t, state.t));
 }
 
 export function useDarts(): DartsGame {
