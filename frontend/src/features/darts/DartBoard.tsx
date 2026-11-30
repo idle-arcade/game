@@ -47,7 +47,9 @@ export function DartBoard({ game }: { game: DartsGame }) {
       <svg
         viewBox="-180 -180 360 360"
         className={`w-full max-w-60 ${disabled ? "opacity-50" : "cursor-crosshair"}`}
-        onClick={() => throwDart()}
+        onPointerDown={(e) => {
+          if (e.isPrimary && e.button === 0) throwDart();
+        }}
         aria-hidden="true"
       >
         <circle r="175" fill="#111" stroke="#9ca3af" />
@@ -68,9 +70,9 @@ export function DartBoard({ game }: { game: DartsGame }) {
             stroke="#fff"
             strokeWidth="2"
             className="cursor-pointer"
-            onClick={(e) => {
+            onPointerDown={(e) => {
               e.stopPropagation();
-              throwDart(tg.id);
+              if (e.isPrimary && e.button === 0) throwDart(tg.id);
             }}
           />
         ))}
