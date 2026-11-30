@@ -6,12 +6,10 @@ import {
   NO_PLAYERS,
   reachedMilestones,
   reloadMs as reloadMsFor,
-  settleIdle,
   targetScale,
   ZERO,
   ZERO_LEVELS,
   type Amount,
-  type DartsSimState,
   type Levels,
   type PlayerId,
   type Players,
@@ -21,6 +19,7 @@ import {
 import { trpcClient } from "../../lib/trpc";
 import { analytics } from "../analytics/analytics";
 import { useCurrentUser } from "../auth/useCurrentUser";
+import { project } from "./project";
 import {
   createDartsEngine,
   TransportRejectedError,
@@ -167,11 +166,6 @@ function useGameTime(engine: DartsEngine | null, active: boolean) {
     return () => clearInterval(timer);
   }, [engine, active]);
   return now;
-}
-
-/** The state as of `now`, with idle income paid; shown only, never sent. */
-function project(state: DartsSimState, now: number | null) {
-  return now !== null && now > state.t ? settleIdle(state, now) : state;
 }
 
 export function useDarts(): DartsGame {
