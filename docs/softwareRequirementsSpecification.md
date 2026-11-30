@@ -85,7 +85,7 @@ IDLE Arcade ist eine Kombination aus Idle- und Arcade-Spiel. Benutzer können ve
 
 #### 2.4 Raumspezifische Highscores
 
-- User Story: <https://github.com/idle-arcade/game/issues/29>
+- UI-Prototyp (US04): <https://github.com/idle-arcade/game/issues/29>
 - Voraussetzungen:
   - Die Benutzeroberfläche enthält den Highscore-Button beziehungsweise das Highscore-Dropdown für das aktuelle Spiel.
   - Ein statischer Datensatz mit Dummy-Highscores ist vorhanden.
@@ -100,6 +100,38 @@ IDLE Arcade ist eine Kombination aus Idle- und Arcade-Spiel. Benutzer können ve
   - Der aktuelle Zustand des Dropdowns (eingeklappt oder ausgeklappt) wird in der Benutzeroberfläche korrekt dargestellt.
   - Die Highscore-Anzeige kann vom Spieler eingesehen werden, ohne die aktuelle Spielseite zu verlassen.
 - Geschätzter Aufwand: 5 Story Points
+
+##### Persistente Highscores (US15)
+
+Die obigen Anforderungen und die Mockups beschreiben den UI-Prototyp mit Beispieldaten.
+US15 ersetzt diese Daten durch persistente Ranglisten.
+[User Story #149](https://github.com/idle-arcade/game/issues/149)
+
+- Jeder Raum hat eine eigene Rangliste: Darts (Beers), Scratch Cards (Shamrock), Fishing (Fish)
+  und Gacha (Anzeigename der Währung offen).
+- Der Score ist das aktuelle gespeicherte Guthaben der Raumwährung. Einnahmen erhöhen ihn,
+  Käufe können ihn senken. Die Rangfolge richtet sich absteigend nach dem exakten Guthaben,
+  bei Gleichstand aufsteigend nach der stabilen Spieler-ID. Die Ränge werden fortlaufend vergeben.
+- Das Dropdown zeigt bis zu zehn Einträge mit Rang, Name und formatiertem Score. Der eigene
+  Eintrag wird hervorgehoben und erscheint bei einem Rang außerhalb der Top 10 zusätzlich.
+- US15 verlangt eine Aktualisierung beim Öffnen, beim Raumwechsel und bei erneuter Sichtbarkeit.
+  Bei geöffnetem Dropdown und sichtbarem Dokument beträgt das Polling-Intervall 30 Sekunden.
+  Lokal projizierte Werte und Ränge sollen als vorläufig erkennbar sein.
+
+Die folgenden Integrationsdetails sind vorläufig und werden nach dem Merge erneut geprüft.
+[Implementierungs-PR #291 für #150 und #151](https://github.com/idle-arcade/game/pull/291)
+
+- Die authentifizierten tRPC-Abfragen `highscores.top` und `highscores.me` erwarten jeweils
+  `{ room }`. Beide liefern `room`, `currency` und `generatedAt`. `top` gibt bis zu zehn
+  `entries` mit `rank`, `userId`, `name`, `amount` und `formatted` zurück. `me` liefert
+  `rank`, `amount` und `formatted` für das angemeldete Konto.
+- Die Währungs-IDs für `darts`, `scratchCards`, `fishing` und `gacha` sind der Reihe nach
+  `beers`, `shamrocks`, `fish` und `coins`.
+- Der PR schließt Nullguthaben aus der Topliste aus. Bei fehlendem Guthaben oder Nullguthaben
+  liefert `me` den Rang `null`. Die Topliste wird pro Währung acht Sekunden zwischengespeichert.
+- Der aktuelle PR-Stand fragt im Frontend im Abstand von zehn Sekunden ab. Die Anzeige setzt
+  das lokale Darts-Guthaben bereits vor der Serverbestätigung ein. Die Überprüfung der
+  Abweichungen von US15 erfolgt in [#153](https://github.com/idle-arcade/game/issues/153).
 
 #### 2.5 Mobile und Desktop Version
 
