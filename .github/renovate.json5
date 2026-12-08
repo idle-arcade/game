@@ -43,6 +43,12 @@
       groupName: "Prisma",
     },
     {
+      // The runtime instrumentation depends on the OpenTelemetry JS instrumentation release line.
+      matchManagers: ["npm"],
+      matchPackageNames: ["@opentelemetry/**"],
+      groupName: "OpenTelemetry",
+    },
+    {
       // Only LTS Node majors (node versioning already applies to .nvmrc and node images).
       matchPackageNames: ["@types/node"],
       versioning: "node",
