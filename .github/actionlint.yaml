@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    # GitHub-hosted label missing from Actionlint 1.7.12's built-in list.
+    - ubuntu-26.04
