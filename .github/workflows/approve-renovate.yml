@@ -3,10 +3,16 @@ name: Approve Renovate PRs
 # Satisfies the required review on main for Renovate updates; merging stays manual.
 # Needs "Allow GitHub Actions to create and approve pull requests" in repo settings.
 on:
+  # This same-repo Renovate approval needs a write token and never checks out PR code.
+  # jactionlint ignore=dangerous-triggers
   pull_request_target:
     types: [opened, reopened, synchronize]
 
 permissions: {}
+
+concurrency:
+  group: approve-renovate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   approve:

@@ -31,10 +31,12 @@ jobs:
       backend: ${{ steps.publish.outputs.backend }}
       frontend: ${{ steps.publish.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      # Only PR validation uses cached layers. The publishing event gets no cache inputs.
       - name: Build backend
-        uses: docker/build-push-action@v7
+        # jactionlint ignore=cache-poisoning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: backend/Dockerfile
@@ -43,10 +45,11 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,scope=backend,mode=max
+          cache-from: ${{ github.event_name == 'pull_request' && 'type=gha,scope=backend' || '' }}
+          cache-to: ${{ github.event_name == 'pull_request' && 'type=gha,scope=backend,mode=max' || '' }}
       - name: Build frontend
-        uses: docker/build-push-action@v7
+        # jactionlint ignore=cache-poisoning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: frontend/Dockerfile
@@ -55,8 +58,8 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=frontend
-          cache-to: type=gha,scope=frontend,mode=max
+          cache-from: ${{ github.event_name == 'pull_request' && 'type=gha,scope=frontend' || '' }}
+          cache-to: ${{ github.event_name == 'pull_request' && 'type=gha,scope=frontend,mode=max' || '' }}
       - name: Smoke-test the built stack
         env:
           BACKEND_IMAGE: idle-backend:test
@@ -81,7 +84,7 @@ jobs:
             jq -e '.result.data.status == "ok"'
       - name: Sign in to GHCR
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -116,7 +119,7 @@ jobs:
       name: preview
       url: https://idle-arcade.craftingservices.de
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Select immutable images in Dokploy
         env:
           DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
@@ -138,7 +141,7 @@ jobs:
                 | split("${BACKEND_IMAGE:?selected by CI}") | join($backend)
                 | split("${FRONTEND_IMAGE:?selected by CI}") | join($frontend))}')"
       - name: Trigger Dokploy rollout
-        uses: benbristow/dokploy-deploy-action@0.3.0
+        uses: benbristow/dokploy-deploy-action@0739f8d0954eefe6d73de3ca38ea6ffa75afb0ee # 0.3.0
         with:
           dokploy_url: ${{ vars.DOKPLOY_URL }}
           api_token: ${{ secrets.DOKPLOY_API_KEY }}

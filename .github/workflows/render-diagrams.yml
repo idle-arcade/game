@@ -10,8 +10,7 @@ on:
       - ".github/workflows/render-diagrams.yml"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: render-diagrams-${{ github.head_ref || github.ref }}
@@ -23,8 +22,10 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
@@ -78,7 +79,7 @@ jobs:
 
       # Use the PR base explicitly; auto can fall back to exporting every drawing.
       - name: Export .drawio files to SVG
-        uses: rlespinasse/drawio-export-action@v2
+        uses: rlespinasse/drawio-export-action@711aa4f0ebbee18099c3ed8911819128b23eee21 # v2
         with:
           action-mode: ${{ github.event_name == 'pull_request' && 'reference' || 'all' }}
           since-reference: ${{ github.event.pull_request.base.sha }}
@@ -88,7 +89,7 @@ jobs:
           border: 20
 
       - name: Export .drawio files to PNG
-        uses: rlespinasse/drawio-export-action@v2
+        uses: rlespinasse/drawio-export-action@711aa4f0ebbee18099c3ed8911819128b23eee21 # v2
         with:
           action-mode: ${{ github.event_name == 'pull_request' && 'reference' || 'all' }}
           since-reference: ${{ github.event.pull_request.base.sha }}
@@ -100,6 +101,7 @@ jobs:
 
       # Give draw.io SVGs a white background and a stable root ID (including CSS references).
       - name: Move draw.io exports next to their sources
+        shell: bash
         run: |
           find . -type f -path '*/.drawio-export/*.svg' -not -path './node_modules/*' -print0 |
             xargs -0 -r sudo sed -E -i \
@@ -111,6 +113,7 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" .
 
       - name: Commit and push renders
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
