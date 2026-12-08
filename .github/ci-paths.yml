@@ -81,7 +81,7 @@ compose:
 
 workflow:
   - ".github/workflows/*.{yml,yaml}"
-  - ".github/actionlint.{yml,yaml}"
+  - ".github/jactionlint.{yml,yaml}"
   - "**/.shellcheckrc"
 
 shell:

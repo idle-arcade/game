@@ -21,7 +21,7 @@ jobs:
   render:
     # Fork PRs get a read-only token and cannot receive the render commit.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
