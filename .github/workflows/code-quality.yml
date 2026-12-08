@@ -117,7 +117,7 @@ jobs:
             done
 
   workflow:
-    name: Actionlint
+    name: Jactionlint
     needs: changes
     if: needs.changes.outputs.workflow == 'true'
     runs-on: ubuntu-26.04
@@ -125,9 +125,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Lint GitHub workflows and inline shell
-        uses: docker://rhysd/actionlint:1.7.12
+        uses: docker://ghcr.io/jdx/jactionlint:2.7.1@sha256:0570f0e3dd9d3dd81607fca5f9f2a7860c67e64697eef9685eba7d62abaefe05
         with:
-          args: -color
+          args: --profile correctness --format github
 
   shell:
     name: ShellCheck
